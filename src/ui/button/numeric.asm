@@ -650,7 +650,11 @@ ui_button_function_6:                           SUBROUTINE
     TST     ui_btn_function_6_sub_function
     BEQ     ui_button_function_set_active_parameter
 
-    ADDA    #16
+; Sub-function 1 (SYS INFO) selects table entry 21 (sys_info_avail).
+; Sub-function 2 (MIDI TRANSMIT ?) selects entry 20 (null_edit_parameter), so
+; the slider can't change SYS INFO while the transmit prompt is shown.
+    ADDA    #17
+    SUBA    ui_btn_function_6_sub_function
     BRA     ui_button_function_set_active_parameter
 
 
