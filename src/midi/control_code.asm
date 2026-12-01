@@ -194,8 +194,11 @@ midi_rx_cc_6_data_entry:                        SUBROUTINE
     CMPB    #BUTTON_FUNCTION_1
     BNE     .exit
 
+; Shift the 7-bit value left twice to give a range of 0 - 0x1FC, with the
+; in-tune value of 0x100 at the centre (64).
     TAB
     CLRA
+    LSLD
     LSLD
     STD     master_tune
 
