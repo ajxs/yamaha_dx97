@@ -190,6 +190,14 @@ midi_rx_cc_5_portamento_time:                   SUBROUTINE
 ;
 ; ==============================================================================
 midi_rx_cc_6_data_entry:                        SUBROUTINE
+; Only respond in 'Function' mode, as the DX7 does. The last pressed button
+; is not cleared when leaving 'Function' mode, so without this test, CC 6
+; would also change the master tune in 'Play' mode.
+; 'Function' mode is 0, with no 'Store' mode bits set, so the BNE comparison
+; will exclude all other modes.
+    TST     ui_mode_memory_protect_state
+    BNE     .exit
+
     LDAB    ui_btn_numeric_last_pressed
     CMPB    #BUTTON_FUNCTION_1
     BNE     .exit
