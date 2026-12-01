@@ -122,25 +122,31 @@ main_input_handler_dispatch:
 ;
 ; ==============================================================================
 input_slider:                                   SUBROUTINE
+; Check whether the slider input has actually changed since the last input,
+; by comparing the new value against a previous recorded value.
+; This is necessary since the previous value used in the ADC processing
+; routine is overwritten, and cannot be used for this purpose.
+    LDAB    analog_input_slider
+    CMPB    ui_slider_value_previous
+    BEQ     .exit
+
+; Store the new value in every UI mode, even those where the slider input is
+; ignored, so that an ignored slider movement isn't applied later.
+    STAB    ui_slider_value_previous
+
 ; The slider has no effect in 'Play' mode.
     CMPA    #UI_MODE_PLAY
-    BEQ     .store_ignored_slider_input_and_exit
+    BEQ     .exit
 
 ; Check if the current UI state is in 'Store' mode. If so, exit.
     ANDA    #%1100
-    BNE     .store_ignored_slider_input_and_exit
+    BNE     .exit
 
     JSR     ui_slider
     TST     main_patch_event_flag
     BNE     input_update_led_and_menu
-    RTS
 
-.store_ignored_slider_input_and_exit:
-; Even if the slider input is ignored because the UI mode doesn't use it,
-; store the UI's previous slider value so that entering 'Edit', or 'Function'
-; mode doesn't immediately trigger a slider input event.
-    LDAB    analog_input_slider
-    STAB    ui_slider_value_previous
+.exit:
     RTS
 
 

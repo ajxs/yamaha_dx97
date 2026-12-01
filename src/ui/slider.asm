@@ -22,28 +22,19 @@
 ; It is called by the main slider input handler subroutine. It works by
 ; loading the maximum value of the currently edited parameter, scaling it
 ; according to the analog slider input, and then storing it.
+; In the original DX9 firmware, this subroutine also tested whether the slider
+; had moved. This test is now in the 'input_slider' subroutine.
 ;
-; MEMORY MODIFIED:
-; * ui_slider_value_previous
+; ARGUMENTS:
+; Registers:
+; * ACCB: The new slider input value.
 ;
 ; REGISTERS MODIFIED:
 ; * ACCA, ACCB, IX
 ;
 ; ==============================================================================
 ui_slider:                                      SUBROUTINE
-; Check whether the slider input has actually changed since the last input,
-; by comparing the new value against a previous recorded value.
-; If this has changed, store the new input.
-; This is necessary since the previous value used in the ADC processing
-; routine is overwritten, and cannot be used for this purpose.
-    LDAB    analog_input_slider
-    CMPB    ui_slider_value_previous
-    BEQ     .exit
-
-; The new value is stored before the 'Compare Mode' check below, so that a
-; slider movement ignored in 'Compare Mode' isn't applied later.
-    STAB    ui_slider_value_previous
-
+; ACCB is unaffected by the TST, LDX, and CPX instructions below.
     TST     patch_compare_mode_active
     BEQ     .scale_value
 
