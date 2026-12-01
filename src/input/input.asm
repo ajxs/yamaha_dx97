@@ -253,9 +253,9 @@ input_button_main:                              SUBROUTINE
 input_button_numeric:                           SUBROUTINE
 ; Subtract 8, since the numeric buttons start at 8.
     SUBB    #8
-    CMPA    #10
+    CMPA    #11
 
-; If ACCA >= 10, clear.
+; If ACCA >= 11, clear.
     BCS     .jumpoff
     CLRA
 
@@ -283,6 +283,7 @@ input_button_numeric:                           SUBROUTINE
 ; ==============================================================================
     DC.B input_update_led_and_menu - *
     DC.B input_button_numeric_eg_copy_mode - *
+    DC.B input_update_led_and_menu - *
 
 
 ; ==============================================================================
