@@ -380,9 +380,9 @@ patch_save:
 ;
 ; ==============================================================================
 patch_operator_eg_copy:                         SUBROUTINE
-; Validate the specified operator number.
-; If >= 7, exit.
-    CMPB    #7
+; Validate the specified operator number (0-5).
+; If >= 6, exit.
+    CMPB    #6
     BCC     .exit
 
     STAB    operator_selected_dest
