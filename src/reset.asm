@@ -269,6 +269,8 @@ handler_reset_parameter_reset:                  SUBROUTINE
 ; * midi_channel_tx
 ; * analog_input_battery_voltage
 ; * analog_input_previous_slider
+; * analog_input_slider
+; * ui_slider_value_previous
 ;
 ; REGISTERS MODIFIED:
 ; * ACCA, ACCB, IX
@@ -374,6 +376,10 @@ handler_reset:                                  SUBROUTINE
     JSR     adc_set_source
     JSR     adc_read
     STAA    analog_input_previous_slider
+; Store the same reading as the current value, and as the UI's previous value,
+; so that the UI does not see the slider as having moved.
+    STAA    analog_input_slider
+    STAA    ui_slider_value_previous
 
 ; Reset the free-running, and output compare counters.
     LDD     #0

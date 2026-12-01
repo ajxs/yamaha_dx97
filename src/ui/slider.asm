@@ -31,8 +31,21 @@
 ;
 ; ==============================================================================
 ui_slider:                                      SUBROUTINE
+; Check whether the slider input has actually changed since the last input,
+; by comparing the new value against a previous recorded value.
+; If this has changed, store the new input.
+; This is necessary since the previous value used in the ADC processing
+; routine is overwritten, and cannot be used for this purpose.
+    LDAB    analog_input_slider
+    CMPB    ui_slider_value_previous
+    BEQ     .exit
+
+; The new value is stored before the 'Compare Mode' check below, so that a
+; slider movement ignored in 'Compare Mode' isn't applied later.
+    STAB    ui_slider_value_previous
+
     TST     patch_compare_mode_active
-    BEQ     .test_if_slider_updated
+    BEQ     .scale_value
 
 ; This tests if the currently selected edit parameter is an 'Edit Mode'
 ; parameter, as opposed to a 'Function Mode' one. Since the function mode
@@ -43,18 +56,7 @@ ui_slider:                                      SUBROUTINE
     CPX     #null_edit_parameter
     BCS     .exit
 
-.test_if_slider_updated:
-; Check whether the slider input has actually changed since the last input,
-; by comparing the new value against a previous recorded value.
-; If this has changed, store the new input.
-; This is necessary since the previous value used in the ADC processing
-; routine is overwritten, and cannot be used for this purpose.
-    LDAB    analog_input_slider
-    CMPB    ui_slider_value_previous
-    BEQ     .exit
-
-    STAB    ui_slider_value_previous
-
+.scale_value:
 ; Load the maximum value of the parameter currently being edited.
     LDAA    ui_active_param_max_value
     INCA

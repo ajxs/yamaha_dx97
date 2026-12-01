@@ -476,10 +476,10 @@ analog_input_source_next:                       DS 1
 ; Note that there is no 'previous' battery voltage reading.
 ; Unlike the others, this analog input source is not scanned periodically.
 analog_input_previous:                          DS 4
-analog_input_previous_pitch_bend:               EQU (#analog_input_current + 0)
-analog_input_previous_mod_wheel:                EQU (#analog_input_current + 1)
-analog_input_previous_breath_controller:        EQU (#analog_input_current + 2)
-analog_input_previous_slider:                   EQU (#analog_input_current + 3)
+analog_input_previous_pitch_bend:               EQU (#analog_input_previous + 0)
+analog_input_previous_mod_wheel:                EQU (#analog_input_previous + 1)
+analog_input_previous_breath_controller:        EQU (#analog_input_previous + 2)
+analog_input_previous_slider:                   EQU (#analog_input_previous + 3)
 
 analog_input_current:                           DS 5
 analog_input_pitch_bend:                        EQU (#analog_input_current + 0)

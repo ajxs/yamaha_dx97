@@ -117,21 +117,30 @@ main_input_handler_dispatch:
 ; * ACCA: The UI Input Mode.
 ; * ACCB: The triggering front-panel input code.
 ;
+; MEMORY MODIFIED:
+; * ui_slider_value_previous
+;
 ; ==============================================================================
 input_slider:                                   SUBROUTINE
-; Exit if the synth is in 'Play' mode.
+; The slider has no effect in 'Play' mode.
     CMPA    #UI_MODE_PLAY
-    BEQ     .exit
+    BEQ     .store_ignored_slider_input_and_exit
 
 ; Check if the current UI state is in 'Store' mode. If so, exit.
     ANDA    #%1100
-    BNE     .exit
+    BNE     .store_ignored_slider_input_and_exit
 
     JSR     ui_slider
     TST     main_patch_event_flag
     BNE     input_update_led_and_menu
+    RTS
 
-.exit:
+.store_ignored_slider_input_and_exit:
+; Even if the slider input is ignored because the UI mode doesn't use it,
+; store the UI's previous slider value so that entering 'Edit', or 'Function'
+; mode doesn't immediately trigger a slider input event.
+    LDAB    analog_input_slider
+    STAB    ui_slider_value_previous
     RTS
 
 
