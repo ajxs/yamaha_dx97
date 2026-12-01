@@ -16,7 +16,6 @@
 ; ==============================================================================
 ; UI_SLIDER
 ; ==============================================================================
-; @TAKEN_FROM_DX9_FIRMWARE
 ; DESCRIPTION:
 ; This subroutine handles editing parameters via the front-panel slider.
 ; It is called by the main slider input handler subroutine. It works by
@@ -34,20 +33,22 @@
 ;
 ; ==============================================================================
 ui_slider:                                      SUBROUTINE
-; ACCB is unaffected by the TST, LDX, and CPX instructions below.
+    LDX     ui_active_param_address
     TST     patch_compare_mode_active
-    BEQ     .scale_value
+    BEQ     .test_if_master_tune
 
 ; This tests if the currently selected edit parameter is an 'Edit Mode'
 ; parameter, as opposed to a 'Function Mode' one. Since the function mode
 ; parameter addresses are higher than the null value address.
 ; The purpose of this check is so that function parameters can be edited while
 ; the synth is in 'Compare Mode', but not edit parameters.
-    LDX     ui_active_param_address
     CPX     #null_edit_parameter
     BCS     .exit
 
-.scale_value:
+.test_if_master_tune:
+    CPX     #master_tune
+    BEQ     .parameter_is_master_tune
+
 ; Load the maximum value of the parameter currently being edited.
     LDAA    ui_active_param_max_value
     INCA
@@ -62,19 +63,14 @@ ui_slider:                                      SUBROUTINE
 ; The result will be stored in ACCD. The MSB will hold a scaled version of
 ; the maximum, which will become the new parameter value.
     MUL
-    LDX     ui_active_param_address
-
-    CPX     #master_tune
-    BEQ     .parameter_is_master_tune
 
 ; This branch, and the exit label were not in the original DX9 firmware.
 ; This was added to provide cleaner subroutine local labels.
     JMP     ui_update_numeric_parameter
 
 .parameter_is_master_tune:
-; If the currently selected edit parameter is the master tune setting set this
-; manually, as the scaled value is expanded to two bytes.
-    TAB
+; The master tune setting is set from the unscaled slider value, shifted left.
+; This gives a range of 0 - 0x1FE, with the in-tune centre value of 0x100.
     CLRA
     LSLD
     STD     master_tune
