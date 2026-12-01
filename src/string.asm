@@ -86,7 +86,7 @@ str_function_control:                   DC "FUNCTION CONTROL", 0
 
 str_int:                                DC "INT", 0
 
-str_lfo_name_triangle:                  DC "TRIANGLE", 0
+str_lfo_name_triangle:                  DC "TRIANGL", 0
 str_lfo_name_saw_down:                  DC "SAW DWN", 0
 str_lfo_name_saw_up:                    DC "SAW UP", 0
 str_lfo_name_square:                    DC "SQUARE", 0
