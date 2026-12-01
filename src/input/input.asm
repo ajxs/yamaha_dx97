@@ -384,6 +384,11 @@ input_button_numeric_eg_copy_mode:              SUBROUTINE
 ;
 ; ==============================================================================
 input_button_numeric_store_mode:                SUBROUTINE
+; If the numeric button is higher than the patch count, exit.
+; The original DX9 had 20 patches, so every numeric button was valid.
+    CMPB    #PATCH_BUFFER_COUNT
+    BCC     input_update_led_and_menu
+
     JSR     patch_save
 ; Falls-through below.
 
