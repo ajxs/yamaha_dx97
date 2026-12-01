@@ -168,7 +168,7 @@ ui_print_parameter_value_key_transpose:         SUBROUTINE
     JSR     ui_print_param_value_equals_and_load_value
     LDAB    patch_edit_key_transpose
 
-    LDAA    #49
+    LDAA    #'0
 
 ; Subtract 12 with each iteration, until the value goes below zero.
 ; This will determine the octave of the root key transpose note.
