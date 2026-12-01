@@ -294,15 +294,12 @@ patch_set_new_index_and_copy_edit_to_compare:   SUBROUTINE
     LDX     #patch_buffer_edit
     STX     <memcpy_ptr_src
     LDX     #patch_buffer_compare
-    JSR     patch_serialise
-
-.exit:
-    RTS
+    JMP     patch_serialise
 
 .patch_unmodified:
 ; If the patch is unmodified, simply update the selected patch index.
     STAB    patch_index_current
-    BRA     .exit
+    RTS
 
 
 ; ==============================================================================
