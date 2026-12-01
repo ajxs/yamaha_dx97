@@ -3,12 +3,13 @@
 MAKEFLAGS += --warn-undefined-variables
 MAKEFLAGS += --no-builtin-rules
 
-.PHONY: clean
+.PHONY: clean dev
 
 SRC_DIR        := src
 BUILD_DIR      := build
 BIN_OUTPUT     := ${BUILD_DIR}/yamaha_dx97.bin
 INPUT_ASM      := ${SRC_DIR}/yamaha_dx97.asm
+SOURCES        := $(shell find ${SRC_DIR} -name '*.asm')
 LISTING_TXT    := listing.txt
 SYMBOLS_TXT    := symbols.txt
 
@@ -16,7 +17,9 @@ EPROM_TYPE     := M27128A@DIP28
 
 all: ${BIN_OUTPUT}
 
-${BIN_OUTPUT}: ${BUILD_DIR}
+# The build directory is order-only, so that its timestamp changing (when
+# anything is added to it) doesn't trigger a rebuild.
+${BIN_OUTPUT}: ${SOURCES} | ${BUILD_DIR}
 	dasm ${INPUT_ASM} -f3 -v4 -o${BIN_OUTPUT}
 
 dev: ${BUILD_DIR}
