@@ -98,16 +98,21 @@ led_print_patch_number:                         SUBROUTINE
 .print_value:
     STD     led_contents
 
+; In 'Compare' mode, the LEDs are blinked by the OCF handler, using the
+; contents stored above, so they are not written here.
+    TST     patch_compare_mode_active
+    BNE     .exit
+
     STAA    <led_1
 
-; If the compare mode is active, mask bit 7 of the second LED digit to
-; display the compare mode marker.
-    TST     patch_compare_mode_active
-    BNE     .write_led2_and_exit
+; If the patch has been edited, light the decimal point on the second digit.
+    TST     patch_current_modified_flag
+    BEQ     .write_led2_and_exit
 
     ANDB    #%1111111
 
 .write_led2_and_exit:
     STAB    <led_2
 
+.exit:
     RTS
