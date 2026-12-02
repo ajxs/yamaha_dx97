@@ -311,6 +311,8 @@ tape_output_byte:                               SUBROUTINE
 ; @NOTE: The cassette interface uses the existing DX9 format.
 ; Patches output over the cassette interface are first converted to the
 ; original DX9 format prior to being output.
+; 20 patches are output, as in the original DX9 firmware, with the init voice
+; in slots 11-20.
 ;
 ; ARGUMENTS:
 ; Memory:
@@ -387,8 +389,17 @@ tape_output_all:                                SUBROUTINE
     JSR     lcd_update
 
 ; Set up the source, and destination pointers for patch conversion.
+; The original DX9 stored 20 patches, and its 'load' function expects 20 on
+; the tape. DX9/7 sends the init patch for slots 11-20 so that the original
+; DX9 firmware can load the tape dump correctly.
+    LDX     #patch_buffer_init_voice
     LDAB    patch_tape_counter
+    CMPB    #PATCH_BUFFER_COUNT
+    BCC     .store_source_pointer
+
     JSR     patch_get_ptr
+
+.store_source_pointer:
     STX     <memcpy_ptr_src
 
     LDX     #patch_buffer_incoming
@@ -411,7 +422,7 @@ tape_output_all:                                SUBROUTINE
     LDAA    patch_tape_counter
     INCA
     STAA    patch_tape_counter
-    CMPA    #PATCH_BUFFER_COUNT
+    CMPA    #20
     BNE     .patch_output_loop
 
 ; If the output process is finished, proceed to verification.
