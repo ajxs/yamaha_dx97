@@ -164,7 +164,7 @@ patch_convert_to_dx9_format:                    SUBROUTINE
     CMPB    #24
     BCS     .store_transpose
 
-    LDAA    #24
+    LDAB    #24
 
 .store_transpose:
 ; Store the key transpose value.
