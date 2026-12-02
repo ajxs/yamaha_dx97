@@ -27,8 +27,9 @@ SYSTEM_TICK_PERIOD:                             EQU 2500
 ; DESCRIPTION:
 ; This subroutine is run as part of the periodic 'OCF' interrupt.
 ; When active sensing is enabled this function will count up to 255 invocations,
-; and then reset the synth's voice parameters if an active sensing 'pulse' has
-; not been received.
+; and then reset the synth's voice parameters if no MIDI data has been
+; received. 'midi_process_incoming_data' resets the counter for every
+; received byte.
 ;
 ; MEMORY MODIFIED:
 ; * midi_active_sensing_rx_counter

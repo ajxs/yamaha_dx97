@@ -22,6 +22,7 @@
 ;
 ; MEMORY MODIFIED:
 ; * midi_buffer_rx_ptr_read
+; * midi_active_sensing_rx_counter
 ;
 ; REGISTERS MODIFIED:
 ; * ACCA, ACCB, IX
@@ -56,6 +57,11 @@ midi_process_incoming_data:                     SUBROUTINE
     RTS
 
 .process_incoming_data:
+; Any received byte restarts the active sensing timeout. The MIDI standard
+; only requires a transmitter to send active sensing messages while it isn't
+; sending other data.
+    CLR     midi_active_sensing_rx_counter
+
 ; Read the next incoming data byte.
 ; IX still contains the MIDI RX buffer read pointer.
     LDAA    0,x
