@@ -20,7 +20,7 @@
 ; @TAKEN_FROM_DX7_FIRMWARE
 ; DESCRIPTION:
 ; Removes a voice with the specified note frequency when the synth is in
-; polyphonic mode.
+; monophonic mode.
 ;
 ; ARGUMENTS:
 ; Registers:
@@ -28,6 +28,7 @@
 ;
 ; MEMORY MODIFIED:
 ; * active_voice_count
+; * voice_status
 ;
 ; REGISTERS MODIFIED:
 ; * ACCA, ACCB, IX
@@ -49,9 +50,10 @@ voice_remove_mono:                              SUBROUTINE
     DEC     active_voice_count
     BNE     .multiple_active_voices
 
-; If the sustain pedal is active, exit without sending the 'Note Off' event.
+; If the sustain pedal is active, mark voice 0 as sustained instead of
+; sending the 'Key Off' event.
     TIMD    #PEDAL_INPUT_SUSTAIN, sustain_status
-    BNE     .exit
+    BNE     .sustain_pedal_active
 
 ; Set the Pitch EG for this voice to its release stage.
     LDAA    #4
@@ -62,6 +64,16 @@ voice_remove_mono:                              SUBROUTINE
     STAB    egs_key_event
 
 .exit:
+    RTS
+
+.sustain_pedal_active:
+; 'voice_update_sustain_status' sends the 'Key Off' event for any voice with
+; this bit set, when the sustain pedal is released.
+; Every key has been released at this point, so every entry is empty. The
+; entry's note field stays zero, so 'voice_add_mono' still treats it as free,
+; and overwrites this bit when the next note is played.
+    LDAA    #VOICE_STATUS_SUSTAIN
+    STAA    voice_status + 1
     RTS
 
 .multiple_active_voices:
