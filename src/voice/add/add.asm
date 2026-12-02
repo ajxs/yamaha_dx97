@@ -341,13 +341,14 @@ table_operator_velocity_scale:
 ;
 ; ==============================================================================
     .MACRO VOICE_ADD_INITIALISE_LFO
-; If the synth's LFO delay is not set to 0, reset the LFO delay accumulator.
+; If the synth's LFO delay is not set to 0, reset the LFO delay accumulator,
+; and the LFO fade-in factor.
         TST     patch_edit_lfo_delay
         BEQ     .is_lfo_sync_enabled
 
         LDD     #0
         STD     <lfo_delay_accumulator
-        CLR     <lfo_delay_fadein_factor
+        STD     <lfo_delay_fadein_factor
 
 .is_lfo_sync_enabled:
 ; If 'LFO Key Sync' is enabled, reset the LFO phase accumulator to its

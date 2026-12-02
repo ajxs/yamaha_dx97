@@ -110,7 +110,7 @@
 ; then run the associated script to generate the remainder byte.
 ; Refer to the external documentation for the tools used to calculate this.
 checksum_remainder_byte:
-    DC.B #45
+    DC.B #193
 
     ORG $FFEE
 
