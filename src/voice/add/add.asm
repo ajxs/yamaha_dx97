@@ -297,9 +297,10 @@ voice_add_load_frequency_to_egs:                SUBROUTINE
 ; ==============================================================================
 ; Velocity to operator volume mapping table.
 ; Used when scaling an operator's amplitude value according to its volume.
-; Length: 31.
+; Length: 32.
 ; ==============================================================================
 table_operator_velocity_scale:
+    DC.B 0
     DC.B 4
     DC.B $C
     DC.B $15
