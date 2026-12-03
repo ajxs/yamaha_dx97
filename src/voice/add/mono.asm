@@ -57,9 +57,10 @@ voice_add_mono:                                 SUBROUTINE
 
 ; In MONO mode, the active key event is CLEARED when removed.
 ; This occurs in the VOICE_REMOVE subroutine.
-; This loop searches for a clear inactive voice status entry.
+; This loop searches for an entry without the 'Active' bit set.
 .find_inactive_voice_loop:
-    TST     0,x
+; Test the second byte of the current voice status entry to see if it's active.
+    TIMX    #VOICE_STATUS_ACTIVE, 1
     BEQ     .found_inactive_voice
 
 ; Increment the voice status pointer.

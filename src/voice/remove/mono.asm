@@ -36,7 +36,7 @@
 ; ==============================================================================
 voice_remove_mono:                              SUBROUTINE
     JSR     voice_remove_mono_find_voice_with_key
-    TSTA
+    TSTB
     BEQ     .exit
 
 ; In mono mode, the associated entry in the voice event buffer is cleared.
@@ -70,8 +70,8 @@ voice_remove_mono:                              SUBROUTINE
 ; 'voice_update_sustain_status' sends the 'Key Off' event for any voice with
 ; this bit set, when the sustain pedal is released.
 ; Every key has been released at this point, so every entry is empty. The
-; entry's note field stays zero, so 'voice_add_mono' still treats it as free,
-; and overwrites this bit when the next note is played.
+; entry's 'Active' bit stays clear, so 'voice_add_mono' still treats it as
+; free, and overwrites this bit when the next note is played.
     LDAA    #VOICE_STATUS_SUSTAIN
     STAA    voice_status + 1
     RTS
@@ -138,16 +138,17 @@ voice_remove_mono:                              SUBROUTINE
 ; @CHANGED_FOR_6_OP
 ; @PRIVATE
 ; DESCRIPTION:
-; Searches each word-length entry in the voice status buffer to find an entry
-; matching the specified key.
+; Searches each word-length entry in the voice status buffer to find an active
+; entry matching the specified key.
+; @NOTE: The DX7 returns zero in ACCA if the key is not found. This can't be
+; told apart from a match with MIDI note 0, so ACCB is used instead.
 ;
 ; ARGUMENTS:
 ; Registers:
 ; * ACCA: The number of the note to find.
 ;
 ; RETURNS:
-; * ACCA: The match, or zero if not found.
-; * ACCB: The voice number the match was found in, or zero if not found.
+; * ACCB: Non-zero if the key was found, or zero if not found.
 ; * IX:   A pointer to the location in the voice event buffer.
 ;
 ; ==============================================================================
@@ -157,17 +158,19 @@ voice_remove_mono_find_voice_with_key:          SUBROUTINE
 
 .find_voice_loop:
     CMPA    0,x
-    BEQ     .voice_found
+    BNE     .increment_pointer
 
+; Only match an entry that's in use.
+    TIMX    #VOICE_STATUS_ACTIVE, 1
+    BNE     .voice_found
+
+.increment_pointer:
     INX
     INX
     DECB
     BNE     .find_voice_loop
 
-; If the key is not found, return 0.
-    CLRA
-; Fall-through to exit.
-
+; If the key is not found, ACCB is zero.
 .voice_found:
     RTS
 
@@ -179,8 +182,8 @@ voice_remove_mono_find_voice_with_key:          SUBROUTINE
 ; @PRIVATE
 ; DESCRIPTION:
 ; Searches through the 'Voice Status Buffer', searching for the first entry with
-; a non-cleared 'Note' field. This is used during the process of removing a
-; voice when the synth is in monophonic mode.
+; the 'Active' bit set. This is used during the process of removing a voice
+; when the synth is in monophonic mode.
 ;
 ; MEMORY MODIFIED:
 ; * note_number_previous: The found entry is stored here.
@@ -194,7 +197,8 @@ voice_remove_mono_find_active_key_event:        SUBROUTINE
     LDX     #voice_status
 
 .find_active_key_event_loop:
-    LDAA    0,x
+; Test the second byte of the current voice status entry to see if it's active.
+    TIMX    #VOICE_STATUS_ACTIVE, 1
     BNE     .active_entry_found
 
     INX
@@ -205,6 +209,7 @@ voice_remove_mono_find_active_key_event:        SUBROUTINE
     RTS
 
 .active_entry_found:
+    LDAA    0,x
     STAA    <note_number_previous
     INX
     INX
@@ -237,8 +242,11 @@ voice_remove_mono_find_highest_note:            SUBROUTINE
     RTS
 
 .is_voice_event_inactive:
-    LDAA    0,x
+; Test the second byte of the current voice status entry to see if it's active.
+    TIMX    #VOICE_STATUS_ACTIVE, 1
     BEQ     .increment_index
+
+    LDAA    0,x
 
 ; If the current entry's key number is higher than the presently stored
 ; entry, store this key number instead.
@@ -278,8 +286,11 @@ voice_remove_mono_find_lowest_note:             SUBROUTINE
     RTS
 
 .is_voice_event_inactive:
-    LDAA    0,x
+; Test the second byte of the current voice status entry to see if it's active.
+    TIMX    #VOICE_STATUS_ACTIVE, 1
     BEQ     .increment_index
+
+    LDAA    0,x
 
 ; If the current entry's key number is lower than the presently stored
 ; entry, store this key number instead.
