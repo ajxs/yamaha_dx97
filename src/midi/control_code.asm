@@ -218,38 +218,37 @@ midi_rx_cc_6_data_entry:                        SUBROUTINE
 ; MIDI_RX_CC_64_SUSTAIN
 ; ==============================================================================
 ; @TAKEN_FROM_DX9_FIRMWARE:0xC550
+; @CHANGED_FOR_6_OP
 ; DESCRIPTION:
 ; Handles a MIDI control code message with a type of '64'.
 ; This is the command to affect the sustain pedal.
+; Values 0-63 switch the pedal off, and 64-127 switch it on.
+; As per MIDI 1.0 Detailed Specification v4.2.1, 1996:
+; "If a receiver is expecting switch information it should recognize
+; 0-63 (00H-3FH) as "OFF" and 64-127 (40H-7FH) as "ON". This is because a
+; receiver has no way of knowing whether the message information is from a
+; switch or a continuous controller."
+; The original DX9 firmware only recognised values 0 and 127 for the sustain
+; pedal, which matched the original 1983 MIDI specification.
 ;
 ; ARGUMENTS:
 ; Registers:
 ; * ACCA: The received MIDI data.
-; Valid data is either 0 to disable the pedal, or 0x7F to enable it.
+; Values 0-63 disable the pedal, and 64-127 enable it.
 ;
 ; MEMORY MODIFIED:
 ; * pedal_status_current
 ;
-; REGISTERS MODIFIED:
-; * ACCA
-;
 ; ==============================================================================
 midi_rx_cc_64_sustain:                          SUBROUTINE
-; Test whether the incoming value is 0 (Off), or 0x7F (On).
-; Any other value has no effect.
-    TSTA
-    BNE     .set_sustain_active
+    CMPA    #64
+    BCC     .set_sustain_active
 
     AIMD    #~PEDAL_INPUT_SUSTAIN, pedal_status_current
-    BRA     .exit
+    RTS
 
 .set_sustain_active:
-    CMPA    #$7F
-    BNE     .exit
-
     OIMD    #PEDAL_INPUT_SUSTAIN, pedal_status_current
-
-.exit:
     RTS
 
 
@@ -257,38 +256,31 @@ midi_rx_cc_64_sustain:                          SUBROUTINE
 ; MIDI_RX_CC_65_PORTAMENTO
 ; ==============================================================================
 ; @TAKEN_FROM_DX9_FIRMWARE:0xC550
+; @CHANGED_FOR_6_OP
 ; DESCRIPTION:
 ; Handles a MIDI control code message with a type of '65'.
 ; This is the command to affect the portamento pedal.
+; Values 0-63 switch the pedal off, and 64-127 switch it on.
+; Refer to the comment in 'midi_rx_cc_64_sustain'.
 ;
 ; ARGUMENTS:
 ; Registers:
 ; * ACCA: The received MIDI data.
-; Valid data is either 0 to disable the pedal, or 0x7F to enable it.
+; Values 0-63 disable the pedal, and 64-127 enable it.
 ;
 ; MEMORY MODIFIED:
 ; * pedal_status_current
 ;
-; REGISTERS MODIFIED:
-; * ACCA
-;
 ; ==============================================================================
 midi_rx_cc_65_portamento:                       SUBROUTINE
-; Test whether the incoming value is 0 (Off), or 0x7F (On).
-; Any other value has no effect.
-    TSTA
-    BNE     .set_portamento_active
+    CMPA    #64
+    BCC     .set_portamento_active
 
     AIMD    #~PEDAL_INPUT_PORTA, pedal_status_current
-    BRA     .exit
+    RTS
 
 .set_portamento_active:
-    CMPA    #$7F
-    BNE     .exit
-
     OIMD    #PEDAL_INPUT_PORTA, pedal_status_current
-
-.exit:
     RTS
 
 
