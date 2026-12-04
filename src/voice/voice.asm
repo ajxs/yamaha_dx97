@@ -87,6 +87,12 @@ voice_transpose_and_convert_note_to_log_freq: SUBROUTINE
     ADDB    patch_edit_key_transpose
     SUBB    #24
 
+; If transposing takes the note below 0, clamp at 0.
+    BCC     .is_note_above_127
+
+    CLRB
+
+.is_note_above_127:
 ; If the result of transposing the note is > 127, clamp.
     CMPB    #127
     BLS     voice_convert_midi_note_to_log_freq
