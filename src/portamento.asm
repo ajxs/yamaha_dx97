@@ -141,6 +141,9 @@ portamento_process:                             SUBROUTINE
     LDD     32,x
     SUBD    <.portamento_frequency_decrement
 
+; If the subtraction went below 0, clamp at the target frequency.
+    BCS     .clamp_to_target_frequency
+
 ; If subtracting the decrement causes the resulting frequency to be below the
 ; target frequency value, clamp at the target frequency.
     XGDX
@@ -148,6 +151,7 @@ portamento_process:                             SUBROUTINE
     XGDX
     BCC     .store_final_frequency
 
+.clamp_to_target_frequency:
     LDD     <.voice_target_frequency
     BRA     .store_final_frequency
 
