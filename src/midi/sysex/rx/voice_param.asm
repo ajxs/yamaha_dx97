@@ -45,6 +45,11 @@ midi_sysex_rx_param_voice_process:              SUBROUTINE
 ; Set the MSB to create the final offset.
     ORAB    #(1 << 7)
 
+; The last voice parameter is 155. Ignore any higher parameter number, since it
+; would write past this into the function parameters.
+    CMPB    #(patch_edit_operator_status - patch_buffer_edit + 1)
+    BCC     .exit
+
 .set_parameter:
     LDAA    <midi_sysex_byte_count_lsb_param_data
 
