@@ -104,9 +104,10 @@ handler_sci:                                    SUBROUTINE
 ; http://midi.teragonaudio.com/tech/midispec/run.htm
 ; This feature allows the synth to omit the status byte when sending
 ; multiple MIDI messages of the same type in a row.
-; If the status byte is a MIDI SysEx start command, this check is ignored.
+; If the status byte is a system message (0xF0 and above), this check is
+; ignored, so active sensing messages are always sent.
     CMPA    #MIDI_STATUS_SYSEX_START
-    BEQ     .store_last_sent_command
+    BCC     .store_last_sent_command
 
     CMPA    <midi_last_command_sent
     BEQ     .increment_tx_ptr
