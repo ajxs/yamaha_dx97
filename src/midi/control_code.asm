@@ -45,6 +45,9 @@ midi_rx_control_code:                           SUBROUTINE
 
     JSR     jumpoff
 ; MIDI CC function jumpoff table.
+; CC 0 is 'Bank Select', which is not supported.
+    DC.B midi_rx_cc_unsupported - *
+    DC.B 1
     DC.B midi_rx_cc_1_mod_wheel - *
     DC.B 2
     DC.B midi_rx_cc_2_breath_controller - *
