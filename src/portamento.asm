@@ -121,8 +121,9 @@ portamento_process:                             SUBROUTINE
 
 ; Test whether this voice's current portamento frequency is above or below
 ; the voice's target frequency.
-; If *(voice_frequency_current[B]) - *(voice_frequency_target[B]) < 0, branch.
-    BMI     .frequency_below_target
+; If *(voice_frequency_current[B]) < *(voice_frequency_target[B]), branch.
+; This uses the carry from the unsigned subtraction.
+    BCS     .frequency_below_target
 
 ; If the current portamento frequency is above the target frequency,
 ; calculate the portamento frequency decrement, and subtract it from the
