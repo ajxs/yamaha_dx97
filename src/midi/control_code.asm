@@ -288,6 +288,7 @@ midi_rx_cc_65_portamento:                       SUBROUTINE
 ; MIDI_RX_CC_96_97_DATA_INCREMENT_DECREMENT
 ; ==============================================================================
 ; @TAKEN_FROM_DX9_FIRMWARE:0xC570
+; @CHANGED_FOR_6_OP
 ; DESCRIPTION:
 ; Handles a MIDI control code message with a type of '96', or '97.
 ; These are the MIDI commands to increment, or decrement the currently
@@ -301,6 +302,17 @@ midi_rx_cc_65_portamento:                       SUBROUTINE
 ; ==============================================================================
 midi_rx_cc_96_97_data_increment_decrement:      SUBROUTINE
     CMPA    #127
+    BNE     .exit
+
+; Only respond in the modes where the front-panel 'Yes', and 'No' buttons work.
+; Refer to 'input_button_yes_no'.
+; The selected parameter is not cleared when leaving 'Edit', or 'Function'
+; mode, so without this test these messages would change it in 'Play' mode.
+    LDAA    ui_mode_memory_protect_state
+    CMPA    #UI_MODE_PLAY
+    BEQ     .exit
+
+    ANDA    #%1100
     BNE     .exit
 
     LDAA    ui_btn_numeric_last_pressed
