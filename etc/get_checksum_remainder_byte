@@ -11,19 +11,16 @@ To calculate this value for the ROM, set this value to '0', build the ROM,
 then run this script to generate the remainder byte.
 """
 
-ROM_PATH = "../build/yamaha_dx97.bin"
+import sys
+from pathlib import Path
+
+ROM_PATH = Path(__file__).resolve().parent.parent / "build" / "yamaha_dx97.bin"
 
 with open(ROM_PATH, mode="rb") as rom_binary:
-    checksum = 0
+    checksum_remainder = -sum(rom_binary.read(16384)) % 256
 
-    for index in range(16384):
-        byte = rom_binary.read(1)
-        byte_value = int.from_bytes(byte, byteorder='little', signed=False)
+if checksum_remainder != 0:
+    print(f"Checksum is incorrect, remainder: {checksum_remainder}")
+    sys.exit(1)
 
-        checksum = (checksum + byte_value) & 0xFF
-
-    checksum_remainder = 256 - checksum
-    if checksum_remainder == 256:
-        print("Checksum is correct!")
-    else:
-        print(checksum_remainder)
+print("Checksum is correct!")

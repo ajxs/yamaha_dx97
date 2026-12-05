@@ -17,13 +17,18 @@ EPROM_TYPE     := M27128A@DIP28
 
 all: ${BIN_OUTPUT}
 
+DASM_BUILD_COMMAND := dasm ${INPUT_ASM} -f3 -o${BIN_OUTPUT}
+
 # The build directory is order-only, so that its timestamp changing (when
 # anything is added to it) doesn't trigger a rebuild.
 ${BIN_OUTPUT}: ${SOURCES} | ${BUILD_DIR}
-	dasm ${INPUT_ASM} -f3 -v4 -o${BIN_OUTPUT}
+	${DASM_BUILD_COMMAND}
 
 dev: ${BUILD_DIR}
-	dasm ${INPUT_ASM} -f3 -v4 -o${BIN_OUTPUT} -l${LISTING_TXT} -s${SYMBOLS_TXT}
+	${DASM_BUILD_COMMAND} -v4 -l${LISTING_TXT} -s${SYMBOLS_TXT}
+
+verify_checksum: ${BIN_OUTPUT}
+	./etc/get_checksum_remainder_byte
 
 ${BUILD_DIR}:
 	mkdir -p ${BUILD_DIR}
