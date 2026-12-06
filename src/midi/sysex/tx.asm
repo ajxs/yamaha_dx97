@@ -112,14 +112,16 @@ midi_sysex_tx_param_change:                     SUBROUTINE
     TST     sys_info_avail
     BEQ     .exit
 
-; If the currently selected parameter is not editable, exit.
-    CPX     #null_edit_parameter
-    BEQ     .exit
-
 ; Test if the currently selected edit parameter is a function parameter.
-; If so it will be above the 'master tune' parameter in memory.
+; If so it will be at, or above the 'mono_poly' parameter in memory.
     CPX     #mono_poly
     BCC     midi_sysex_tx_param_change_function
+
+; The 'null' edit parameter, and 'master_tune' are stored between the edit
+; buffer, and the function parameters. Neither has a SysEx parameter number
+; in the DX7 format, so nothing is sent for them.
+    CPX     #null_edit_parameter
+    BCC     .exit
 
 ; If the synth is in compare mode, exit.
 ; This check is performed here so the synth can still send 'function parameter'
