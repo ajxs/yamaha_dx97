@@ -412,7 +412,7 @@ midi_sysex_tx_param_change_operator_enable:     SUBROUTINE
 ; Transmits the synth's key transpose settings via SysEx.
 ;
 ; REGISTERS MODIFIED:
-; * ACCA
+; * ACCA, IX
 ;
 ; ==============================================================================
 midi_sysex_tx_key_transpose:                    SUBROUTINE
@@ -428,6 +428,9 @@ midi_sysex_tx_key_transpose:                    SUBROUTINE
     LDAA    patch_edit_key_transpose
     ANDA    #%1111111
     JSR     midi_tx
+
+    LDAA    #MIDI_STATUS_SYSEX_END
+    JMP     midi_tx
 
 .exit:
     RTS
