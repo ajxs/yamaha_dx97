@@ -44,10 +44,6 @@ active_sensing_test_for_timeout:             SUBROUTINE
     TST     midi_active_sensing_rx_counter_enabled
     BEQ     .exit
 
-; Test whether the synth is currently receiving SysEx data. If so, exit.
-    TST     midi_sysex_receive_data_active
-    BNE     .exit
-
 ; If incrementing the active sensing timeout counter causes it to overflow,
 ; reset the active sensing flags, and all the synth's voice data.
     INC     midi_active_sensing_rx_counter

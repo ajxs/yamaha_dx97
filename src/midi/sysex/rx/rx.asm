@@ -92,9 +92,6 @@ midi_sysex_rx_validate_manufacturer_id:         SUBROUTINE
     CMPA    #MIDI_MANUFACTURER_ID_YAMAHA
     BNE     .manufacturer_id_invalid
 
-    CLRA
-    STAA    <midi_sysex_receive_data_active
-
 ; Increment the MIDI received data count.
     INC     midi_rx_data_count
     BRA     .exit
@@ -111,70 +108,47 @@ midi_sysex_rx_validate_manufacturer_id:         SUBROUTINE
 ; MIDI_SYSEX_RX_SUBSTATUS
 ; =============================================================================
 ; @TAKEN_FROM_DX9_FIRMWARE:0xC5F5
+; @CHANGED_FOR_6_OP
 ; DESCRIPTION:
-; Stores the incoming SysEx 'sub-status', and jumps to the appropriate
-; handling function based upon its content.
+; Stores and validates the incoming SysEx 'substatus' byte.
 ;
 ; ARGUMENTS:
 ; Registers:
-; * ACCA: The incoming SysEx data.
+; * ACCA: The incoming SysEx substatus byte.
 ;
 ; =============================================================================
 midi_sysex_rx_substatus:                        SUBROUTINE
     STAA    <midi_sysex_substatus
 
-; Jump-off based on the substatus, which occupies bit 4-7.
-; If this is '0', it will be below 0x10, on account of the MIDI channel.
-; If it is '1', it will be below 0x20.
-; Anything else is invalid.
-    TAB
-    JSR     jumpoff
-
-    DC.B midi_sysex_rx_substatus_data - *
-    DC.B $10
-    DC.B midi_sysex_rx_substatus_param - *
-    DC.B $20
-    DC.B midi_sysex_substatus_invalid - *
-    DC.B 0
-
-
-; =============================================================================
-; MIDI_SYSEX_RX_SUBSTATUS_DATA
-; =============================================================================
-; @TAKEN_FROM_DX9_FIRMWARE:0xC601
-; DESCRIPTION:
-; Handles the case where the SysEx substatus indicates that the incoming
-; SysEx data is a data message.
-;
-; ARGUMENTS:
-; Registers:
-; * ACCB: The incoming SysEx substatus byte.
-;
-; =============================================================================
-midi_sysex_rx_substatus_data:                   SUBROUTINE
-    LDAA    #1
-    STAA    <midi_sysex_receive_data_active
+; Branch based on the substatus, which occupies bit 4-6.
+; The MIDI channel occupies bits 0-3.
+; Valid values are '0' (data), and'1' (parameter change), which when combined
+; with the MIDI channel are all below 0x20.
+; Both are handled the same way here. Any value of 0x20 or above is invalid.
+    CMPA    #$20
+    BCC     midi_sysex_substatus_invalid
 ; Falls-through below.
 
 ; =============================================================================
 ; MIDI_SYSEX_RX_SUBSTATUS_PARAM
 ; =============================================================================
 ; @TAKEN_FROM_DX9_FIRMWARE:0xC605
+; @CHANGED_FOR_6_OP
 ; DESCRIPTION:
 ; Handles the case where the SysEx substatus indicates that the incoming
-; SysEx data is a parameter change message.
+; SysEx data is a data, or parameter change message.
 ;
 ; ARGUMENTS:
 ; Registers:
-; * ACCB: The incoming SysEx substatus byte.
+; * ACCA: The incoming SysEx substatus byte.
 ;
 ; =============================================================================
 midi_sysex_rx_substatus_param:                  SUBROUTINE
 ; Mask, and validate the MIDI channel.
 ; If this SYSEX message is not intended for this device, end the
 ; receipt of this SYSEX message.
-    ANDB    #%1111
-    CMPB    midi_channel_rx
+    ANDA    #%1111
+    CMPA    midi_channel_rx
     BNE     midi_sysex_substatus_invalid
 
     INC     midi_rx_data_count

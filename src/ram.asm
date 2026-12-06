@@ -184,9 +184,6 @@ midi_active_sensing_tx_pending_flag:            DS 1
 midi_active_sensing_rx_counter_enabled:         DS 1
 midi_active_sensing_rx_counter:                 DS 1
 
-; Whether the synth is currently in the middle of receiving, and processing
-; a SysEx message.
-midi_sysex_receive_data_active:                 DS 1
 midi_error_code:                                DS 1
 
 ; In the original DX9 firmware, variables used in the test subroutines share
