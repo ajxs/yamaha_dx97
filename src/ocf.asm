@@ -26,7 +26,7 @@ SYSTEM_TICK_PERIOD:                             EQU 2500
 ; @PRIVATE
 ; DESCRIPTION:
 ; This subroutine is run as part of the periodic 'OCF' interrupt.
-; When active sensing is enabled this function will count up to 255 invocations,
+; When active sensing is enabled this function will count to 125 invocations,
 ; and then reset the synth's voice parameters if no MIDI data has been
 ; received. 'midi_process_incoming_data' resets the counter for every
 ; received byte.
@@ -44,10 +44,17 @@ active_sensing_test_for_timeout:             SUBROUTINE
     TST     midi_active_sensing_rx_counter_enabled
     BEQ     .exit
 
-; If incrementing the active sensing timeout counter causes it to overflow,
-; reset the active sensing flags, and all the synth's voice data.
+; If the active sensing timeout counter reaches 125, reset the active sensing
+; flags, and all the synth's voice data.
+; The MIDI specification says the receiver should time out if nothing has
+; been received for 300ms. Like DX7 v1.8, this times out after about 333ms.
+; The OCF interrupt runs about every 2.68ms: 2500 cycles, plus the cycles
+; before 'handler_ocf' resets the free running counter. So 125 ticks is
+; about 333ms.
     INC     midi_active_sensing_rx_counter
-    BNE     .exit
+    LDAA    <midi_active_sensing_rx_counter
+    CMPA    #125
+    BCS     .exit
 
     CLRA
     STAA    <midi_active_sensing_rx_counter_enabled
