@@ -129,6 +129,15 @@ midi_sysex_tx_param_change:                     SUBROUTINE
     TST     patch_compare_mode_active
     BNE     .exit
 
+; The key transpose is sent separately, as in the original DX9 firmware.
+; When it's selected, 'ui_active_param_address' points to the 'null' edit
+; parameter, so the code below would send the wrong parameter number.
+    CPX     #patch_edit_key_transpose
+    BNE     .send_edit_parameter
+
+    JMP     midi_sysex_tx_key_transpose
+
+.send_edit_parameter:
     SYSEX_SEND_HEADER_PARAM_CHANGE
 
 ; Get the relative offset of the currently selected edit parameter.
