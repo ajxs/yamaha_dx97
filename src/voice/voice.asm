@@ -204,6 +204,10 @@ voice_update_sustain_status:                    SUBROUTINE
     TIMX    #VOICE_STATUS_SUSTAIN, 1,x
     BEQ     .increment_loop_counter
 
+; Clear the voice's sustain flag, so that it isn't sent another 'Key Off'
+; event when the pedal is next released.
+    AIMX    #~VOICE_STATUS_SUSTAIN, 1,x
+
     STAB    egs_key_event
     DELAY_SHORT
 
