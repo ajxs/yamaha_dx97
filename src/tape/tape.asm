@@ -288,6 +288,11 @@ tape_wait_for_start_input:                      SUBROUTINE
     CMPB    #INPUT_BUTTON_NO
     BNE     .is_yes_button_pressed
 
+; The tape functions call this subroutine with JSR. Discard the return
+; address, so that 'tape_exit' returns to the tape function's caller, as the
+; original DX9 firmware does.
+    INS
+    INS
     JMP     tape_exit
 
 .is_yes_button_pressed:
