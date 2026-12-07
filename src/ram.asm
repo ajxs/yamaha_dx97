@@ -292,6 +292,12 @@ pitch_bend_step:                                DS 1
 ; * 1: Follow.
 portamento_mode:                                DS 1
 
+; Glissando is not implemented.
+; This is placed here so that each function parameter's offset from 'mono_poly'
+; matches its DX7 SysEx parameter number, which the SysEx function parameter
+; transmit, and receive code relies on.
+portamento_glissando:                           DS 1
+
 portamento_time:                                DS 1
 mod_wheel_range:                                DS 1
 mod_wheel_pitch:                                DS 1
