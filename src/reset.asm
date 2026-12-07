@@ -16,6 +16,7 @@
 ; HANDLER_RESET_INITIALISE_UI_VARIABLES
 ; ==============================================================================
 ; @TAKEN_FROM_DX9_FIRMWARE
+; @CHANGED_FOR_6_OP
 ; @PRIVATE
 ; DESCRIPTION:
 ; Reset the UI variables to a known-state on system reset.
@@ -25,6 +26,7 @@
 ; * memory_protect
 ; * operator_selected_dest
 ; * ui_mode_memory_protect_state
+; * ui_active_param_address
 ; * main_patch_event_flag
 ; * ui_btn_function_6_sub_function
 ; * ui_btn_function_7_sub_function
@@ -46,10 +48,37 @@ handler_reset_initialise_ui_variables:          SUBROUTINE
     LDAA    #$FF
     STAA    operator_selected_dest
 
-; Reset the memory protection flags stored in the UI state variable.
+; Save the last button pressed in the mode the synth was in when it was
+; switched off, so that pressing 'Edit', or 'Function' after booting returns to
+; the same parameter. These are normally only saved when leaving the mode.
+; The saved values are range-checked in 'handler_reset_validate_parameters'.
     LDAA    ui_mode_memory_protect_state
     ANDA    #%11
+    BNE     .is_edit_mode
+
+    JSR     ui_button_function_save_previous
+    BRA     .set_play_mode
+
+.is_edit_mode:
+    CMPA    #UI_MODE_EDIT
+    BNE     .set_play_mode
+
+    JSR     ui_button_edit_save_previous
+
+.set_play_mode:
+; Always boot into 'Play' mode. This also clears the memory protection flags
+; stored in the UI state variable.
+; The original DX9 firmware kept the previous UI mode, however the active edit
+; parameter pointer is in battery-backed RAM, and could be invalid. Booting
+; into 'Edit', or 'Function' mode would let the slider write to it.
+    LDAA    #UI_MODE_PLAY
     STAA    ui_mode_memory_protect_state
+
+; Point the active edit parameter at the 'null' parameter. Entering 'Edit',
+; or 'Function' mode selects a real parameter, except when the replayed button
+; doesn't select one (e.g. an operator enable button).
+    LDX     #null_edit_parameter
+    STX     ui_active_param_address
 
     CLR     sys_info_avail
 
@@ -155,6 +184,12 @@ handler_reset_print_welcome_message:            SUBROUTINE
 ; * midi_channel_rx
 ; * midi_channel_tx
 ; * portamento_time
+; * ui_btn_numeric_last_pressed
+; * ui_btn_numeric_previous_fn_mode
+; * ui_btn_numeric_previous_edit_mode
+; * operator_selected_src
+; * ui_currently_selected_eg_stage
+; * analog_input_source_next
 ;
 ; REGISTERS MODIFIED:
 ; * ACCA, ACCB, IX
@@ -191,11 +226,60 @@ handler_reset_validate_parameters:              SUBROUTINE
 ; Validate the portamento time is under 100.
     LDAA    #100
     CMPA    portamento_time
-    BHI     .exit
+    BHI     .validate_ui_state
 
     CLR     portamento_time
 
-.exit
+.validate_ui_state:
+; The following UI variables are stored in battery-backed RAM, and are used as
+; jump table indexes, and in pointer arithmetic. If they hold invalid values,
+; such as after installing a new firmware version, a front-panel button press
+; could write to an arbitrary memory location.
+; The last numeric button pressed must be a valid button code (0-40).
+    LDAA    ui_btn_numeric_last_pressed
+    CMPA    #(BUTTON_TEST_ENTRY_COMBO + 1)
+    BCS     .validate_previous_function_button
+
+    CLR     ui_btn_numeric_last_pressed
+
+.validate_previous_function_button:
+; The button replayed when entering 'Function' mode must be a function mode
+; button code (20-39).
+    LDAA    ui_btn_numeric_previous_fn_mode
+    SUBA    #BUTTON_FUNCTION_1
+    CMPA    #20
+    BCS     .validate_previous_edit_button
+
+    LDAA    #BUTTON_FUNCTION_1
+    STAA    ui_btn_numeric_previous_fn_mode
+
+.validate_previous_edit_button:
+; The button replayed when entering 'Edit' mode must be the code for buttons
+; 5-20 (4-19). Buttons 1-4 toggle operators, so they must not be replayed.
+    LDAA    ui_btn_numeric_previous_edit_mode
+    SUBA    #BUTTON_EDIT_5_ALG_FEEDBACK
+    CMPA    #16
+    BCS     .validate_selected_operator
+
+    LDAA    #BUTTON_EDIT_5_ALG_FEEDBACK
+    STAA    ui_btn_numeric_previous_edit_mode
+
+.validate_selected_operator:
+    LDAA    operator_selected_src
+    CMPA    #6
+    BCS     .mask_eg_stage_and_adc_source
+
+    CLR     operator_selected_src
+
+.mask_eg_stage_and_adc_source:
+    LDAA    #%11
+    ANDA    ui_currently_selected_eg_stage
+    STAA    ui_currently_selected_eg_stage
+
+    LDAA    #%11
+    ANDA    analog_input_source_next
+    STAA    analog_input_source_next
+
     RTS
 
 ; ==============================================================================
