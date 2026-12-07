@@ -21,8 +21,9 @@
 INPUT_BUTTON_YES:                               EQU 1
 INPUT_BUTTON_NO:                                EQU 2
 INPUT_BUTTON_STORE:                             EQU 3
-INPUT_BUTTON_FUNCTION:                          EQU 4
-INPUT_BUTTON_EDIT:                              EQU 5
+INPUT_BUTTON_STORE_RELEASED:                    EQU 4
+INPUT_BUTTON_FUNCTION:                          EQU 5
+INPUT_BUTTON_EDIT:                              EQU 6
 INPUT_BUTTON_PLAY:                              EQU 7
 INPUT_BUTTON_1:                                 EQU 8
 INPUT_BUTTON_10:                                EQU 17
@@ -220,7 +221,7 @@ input_button_yes_no:                            SUBROUTINE
 ;         'main' button pressed, and used as an input to a switch table.
 ;         These values are:
 ;          - 0: "STORE"
-;          - 1: ???
+;          - 1: "STORE" released
 ;          - 2: "FUNCTION"
 ;          - 3: "EDIT"
 ;          - 4: "PLAY "

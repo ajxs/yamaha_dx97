@@ -752,10 +752,12 @@ midi_sysex_rx_param_function_button:            SUBROUTINE
     CMPA    #28
     BCC     .exit
 
-; @TODO: I'm not sure what the significance of this is. This does not
-; feature in the DX7 firmware.
-    CMPA    #INPUT_BUTTON_FUNCTION
-    BEQ     .is_button_4
+; Parameter 4 is the code for the 'STORE' button being released.
+; Rather than being triggered by a data value of 127 (button pressed), it's
+; triggered by a value of 0 (button released).
+; This does not feature in the DX7 firmware.
+    CMPA    #INPUT_BUTTON_STORE_RELEASED
+    BEQ     .is_store_button_released
 
 ; The button function parameters have two valid data states: '0', and '127'.
 ; '127' indicates a button being depressed.
@@ -765,7 +767,7 @@ midi_sysex_rx_param_function_button:            SUBROUTINE
 
     BRA     .trigger_button_press
 
-.is_button_4:
+.is_store_button_released:
     TSTB
     BNE     .exit
 
